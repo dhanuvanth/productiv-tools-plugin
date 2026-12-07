@@ -14,28 +14,25 @@ ProductivV's AI-dev-tooling setup, packaged as an installable Claude Code plugin
   Claude is told to offer running the wizard — it always asks first, never
   runs setup unprompted.
 
-## Publishing this for the team
+## Installing this for the team
 
-Right now this folder lives inside ArchEval as the staging copy (same
-pattern as `team-prompts/install.sh` in the earlier step-by-step build).
-To make it real for the team:
+Repo: https://github.com/dhanuvanth/productiv-tools-plugin
 
-1. Move this `productiv-plugin/` folder out into its own git repo
-   (e.g. `productiv-tools-plugin`), push it.
-2. Each team member runs, once:
-   ```
-   /plugin marketplace add <git-url-of-that-repo>
-   /plugin install productiv-tools
-   ```
-3. From then on, opening any project with Claude Code active runs the
-   `SessionStart` hook automatically. If that project hasn't been set up
-   yet, Claude offers to run `/productiv-setup` — no manual install step
-   per project, no one has to remember the skill exists.
+Each team member runs, once, inside Claude Code (any project):
+```
+/plugin marketplace add dhanuvanth/productiv-tools-plugin
+/plugin install productiv-tools
+```
+
+From then on, opening any project with Claude Code active runs the
+`SessionStart` hook automatically. If that project hasn't been set up
+yet, Claude offers to run `/productiv-setup` — no manual install step
+per project, no one has to remember the skill exists.
 
 ## Validating changes
 
 ```
-claude plugin validate ./productiv-plugin
+claude plugin validate .
 ```
 
 Run this after editing `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`,
