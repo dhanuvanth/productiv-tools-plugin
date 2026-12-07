@@ -1,0 +1,7 @@
+{
+  "name": "productiv-tools",
+  "version": "1.0.0",
+  "description": "ProductivV's standard AI-dev-tooling setup: team prompt library, model routing, PR/design checklists, automated defect analysis + requirement translation, cost logging. Auto-detects unconfigured projects at session start and offers to run setup.",
+  "author": { "name": "ProductivV" },
+  "license": "UNLICENSED"
+}

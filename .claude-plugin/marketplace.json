@@ -1,0 +1,12 @@
+{
+  "name": "productiv-marketplace",
+  "owner": { "name": "ProductivV" },
+  "metadata": { "description": "ProductivV's internal Claude Code plugins." },
+  "plugins": [
+    {
+      "name": "productiv-tools",
+      "source": "./",
+      "description": "ProductivV's standard AI-dev-tooling setup wizard, team prompt library, and model-routing/CI automations."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+name: Translate Requirement to Spec (Gemini)
+
+on:
+  issues:
+    types: [opened, labeled]
+
+jobs:
+  translate-requirement:
+    if: contains(github.event.issue.labels.*.name, 'needs-spec')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: node scripts/gemini-translate-requirement.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
