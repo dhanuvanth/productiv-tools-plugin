@@ -30,29 +30,100 @@ checks `CLAUDE.md` for a marker line. Two outcomes:
 
 Nothing runs automatically without you saying yes first.
 
-## Running setup
+## What setup actually builds — in detail
 
-Say yes when Claude offers, or run it yourself any time:
+Running `/productiv-setup` (or saying yes when Claude offers it) scaffolds
+up to eight pieces. Each only gets generated if it applies to your project —
+the wizard says explicitly when it skips one and why.
 
-```
-/productiv-setup
-```
+| # | Piece | Files it writes | Why |
+|---|-------|------------------|-----|
+| 1 | Team prompt library | `team-prompts/*.md`, `.claude/commands/*.md` | Reusable prompts (unit tests, security review, requirement translation, PR description) as both plain docs and `/slash-commands` |
+| 2 | Auto-loaded team instructions | `CLAUDE.md`, `.github/copilot-instructions.md` | Both Claude Code and Copilot start every session already knowing your stack and conventions — no one repeats context by hand |
+| 3 | Cheap-model routing | `.claude/agents/quick-task.md`, a `modelConfig`-style file | Routine/mechanical edits run on a lower-cost model automatically; no dev picks a model per task |
+| 4 | Shared prompt libraries | same as #1, plus converts any ad-hoc prompt you paste in | One format for every reusable team prompt, versioned in the repo |
+| 5 | Dev/design check templates | `.github/PULL_REQUEST_TEMPLATE.md`, `docs/design-review-checklist.md` | Every PR gets the same dev + design checklist, scoped to your project's real screens |
+| 6 | Automated PR defect analysis | `.github/workflows/*.yml` + a review script | Every PR gets an automatic LLM review against the security checklist, posted as a comment |
+| 7 | Automated requirement translation | `.github/workflows/*.yml` + a translation script | An issue labeled `needs-spec` gets turned into a structured spec automatically |
+| 8 | AI cost/usage logging | a logging function + DB table, `docs/prompt-cost-review.md` | Every AI call's cost/latency/success gets logged, with a weekly review process to act on it |
 
-Claude will:
+Items 6–8 need a GitHub remote, a known AI SDK, and a DB client respectively
+— if your project is missing one of those, the wizard skips that piece and
+tells you why instead of generating something broken.
 
-1. **Detect** your stack, lint/test commands, existing AI SDK, git remote,
-   existing `CLAUDE.md`/Copilot files, existing DB client — on its own, no
-   questions asked for anything it can read from the repo.
-2. **Ask** only what it can't detect: what counts as "routine" work in this
-   project, which team prompts to install, which CI automations to turn on,
-   and which secrets you'll need to add afterward (e.g. `GEMINI_API_KEY` in
-   GitHub repo settings — that part is on you, Claude can't add secrets).
-3. **Generate** the chosen pieces: `CLAUDE.md`/Copilot instructions, team
-   prompt library + slash commands, a cheap-model-routing config for routine
-   edits, PR/design checklists, CI workflows for defect analysis and
-   requirement translation, and AI usage/cost logging.
-4. **Report** back: what was created, what was skipped (and why), and what
-   you still need to do manually (mainly: adding secrets in GitHub).
+## The wizard's questions, verbatim — with example answers
+
+These are the exact questions `/productiv-setup` asks (it never asks
+anything the repo scan can already answer). Answers shown are examples —
+give the real answer for your project.
+
+---
+
+**Q1. What counts as "routine" here?**
+> One or two concrete examples of mechanical/low-risk edits in *this*
+> project (e.g. "typo fixes," "renaming a prop," "updating a config value").
+
+*Example answer:* "Typo fixes, renaming props, small 1–2 file tweaks."
+
+*What it produces:* this exact wording gets written into `CLAUDE.md`'s
+"Model routing" section, and is what the `quick-task` agent is scoped to.
+
+---
+
+**Q2. Which team prompts to install?** *(pick any number)*
+> Offered: `add-unit-tests`, `security-review`, `translate-requirement`,
+> `pr-description`, or "other / we'll add our own." If you have existing
+> ad-hoc prompts in docs/wikis you want converted, paste one now as a seed.
+
+*Example answer:* "Install all four, plus here's our existing code-review
+checklist from Confluence to convert: [pasted text]."
+
+*What it produces:* the chosen `.md` files land in `team-prompts/` and
+`.claude/commands/`; any pasted prompt gets rewritten into the same
+one-job/clear-inputs/clear-output format and added alongside them.
+
+---
+
+**Q3. Which automations to turn on?** *(pick any number, skipped entirely if
+no GitHub remote was found)*
+> Offered: automated PR defect analysis, automated requirement-to-spec
+> translation (needs a `needs-spec` label convention on your issues), AI
+> cost/usage logging (only offered if a DB client was detected).
+
+*Example answer:* "Turn on PR defect analysis and requirement translation,
+skip cost logging for now."
+
+*What it produces:* the matching `.github/workflows/*.yml` + script pair for
+each one chosen; skipped ones are listed in the final report, not silently
+dropped.
+
+---
+
+**Q4. Confirmation before any workflow needs a new secret**
+> Claude tells you exactly which secret name(s) you'll need to add in GitHub
+> repo settings afterward (e.g. `GEMINI_API_KEY`) — this is a real action
+> only you can do.
+
+*Example answer:* "Understood, I'll add `GEMINI_API_KEY`."
+
+*What it produces:* nothing generated here — this is Claude confirming you
+know the manual step, which also shows up in the final report's "Manual
+steps left" column.
+
+---
+
+## The end-of-run report
+
+Setup always ends with three columns:
+
+- **Created** — files actually written.
+- **Skipped** — what wasn't generated and why (no GitHub remote, unsupported
+  AI SDK vendor, no DB client, etc.).
+- **Manual steps left** — secrets to add (exact names), and where (GitHub
+  repo Settings → Secrets and variables → Actions).
+
+Nothing is claimed to work end-to-end unless it's actually been run against
+a real PR or issue — if it hasn't, the report says so.
 
 ## Re-running / updating
 
